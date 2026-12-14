@@ -375,7 +375,6 @@ Post_Quantum_Crypto_Vulns/
 │   ├── app.css                    # estilos
 │   ├── app.js                     # lógica: validación, lanzamiento, seguimiento e historial
 │   └── favicon.svg
-├── .gitignore                     # excluye escaneos/, informes y listas de activos: no los suba a GitHub
 └── README.md
 ```
 
