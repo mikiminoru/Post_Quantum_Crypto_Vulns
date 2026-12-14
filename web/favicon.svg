@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Retícula: ML-KEM es un esquema basado en retículos (module-lattice) -->
+  <g id="mark" fill="none" stroke-linecap="round">
+    <g stroke="#3B5A86" stroke-width="1.6">
+      <path d="M6 12 L42 6 M6 24 L42 18 M6 36 L42 30 M6 48 L42 42"/>
+      <path d="M6 12 L12 46 M18 10 L24 44 M30 8 L36 42 M42 6 L48 40"/>
+    </g>
+    <path d="M18 22 L30 32" stroke="#7CC4FA" stroke-width="3.2"/>
+    <circle cx="18" cy="22" r="3.4" fill="#7CC4FA"/>
+    <circle cx="30" cy="32" r="3.4" fill="#E6EDF7"/>
+  </g>
+</svg>

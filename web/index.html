@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post_Quantum_Crypto_Vulns</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="brand">
+    <svg class="lattice" viewBox="0 0 48 48" aria-hidden="true"><use href="/static/favicon.svg#mark"/></svg>
+    <div>
+      <h1>Post_Quantum_Crypto_Vulns</h1>
+      <p class="tagline">Inventario criptográfico y preparación post-cuántica de sus servicios expuestos</p>
+    </div>
+  </div>
+  <ul class="tools" id="tools" aria-label="Herramientas detectadas en este equipo"></ul>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<main>
+  <section class="compose" id="compose" aria-label="Preparar escaneo">
+    <div class="col">
+      <div class="panel" id="assets-panel">
+        <div class="panel-head">
+          <h2>Activos</h2>
+          <div class="actions">
+            <label class="btn ghost" for="file">Cargar .txt</label>
+            <input type="file" id="file" accept=".txt,text/plain" class="sr-only">
+            <button type="button" class="btn ghost" id="example">Insertar ejemplo</button>
+            <button type="button" class="btn ghost" id="clear">Vaciar</button>
+          </div>
+        </div>
+        <p class="hint">Uno por línea: IP, rango CIDR, nombre DNS, <code>host:puerto</code> o URL. Lo que va tras <code>#</code> es un comentario. También puede arrastrar aquí un fichero.</p>
+        <div class="editor" id="editor">
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <textarea id="assets" spellcheck="false" autocomplete="off" aria-describedby="validation"
+            placeholder="www.ejemplo.es&#10;mail.ejemplo.es:587&#10;https://intranet.ejemplo.es:8443/&#10;192.0.2.10&#10;198.51.100.0/28"></textarea>
+        </div>
+        <div class="validation" id="validation" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <form class="panel" id="options" novalidate>
+        <div class="panel-head"><h2>Opciones</h2></div>
+
+        <fieldset>
+          <legend>Puertos de los activos sin puerto</legend>
+          <label class="radio"><input type="radio" name="ports_mode" value="default" checked>
+            <span>Lista de puertos con cifrado <span class="muted" id="default-ports-count"></span></span></label>
+          <label class="radio"><input type="radio" name="ports_mode" value="top">
+            <span>Los <input type="number" name="top_ports" value="1000" min="1" max="65535" class="num"> puertos más habituales según nmap</span></label>
+          <label class="radio"><input type="radio" name="ports_mode" value="custom">
+            <span>Estos puertos: <input type="text" name="ports" placeholder="443,8443,9000-9010" class="inline"></span></label>
+          <p class="hint">Si un activo indica su puerto, solo se escanea ese. Solo TCP.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Análisis TLS</legend>
+          <div class="seg" role="radiogroup" aria-label="Profundidad de testssl.sh">
+            <label><input type="radio" name="testssl_mode" value="full" checked><span>Completo</span></label>
+            <label><input type="radio" name="testssl_mode" value="fast"><span>Rápido</span></label>
+          </div>
+          <p class="hint">Completo: 1–3 min por servicio TLS. Rápido: ~25 % menos, con la misma detección de protocolos, suites, KEM y vulnerabilidades.</p>
+          <label class="check"><input type="checkbox" name="use_testssl" checked><span>testssl.sh</span></label>
+          <label class="check"><input type="checkbox" name="use_sslscan" checked><span>sslscan</span></label>
+          <label class="check"><input type="checkbox" name="use_pqc_probe" checked><span>Sonda directa ML-KEM (OpenSSL 3.5+)</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Fuentes en Internet</legend>
+          <label class="check"><input type="checkbox" name="offline"><span>Sin conexión a Internet (no consulta crt.sh, NVD, KEV ni EPSS)</span></label>
+          <div class="online-only">
+            <label class="check"><input type="checkbox" name="crtsh" checked><span>Certificate Transparency (crt.sh) de los nombres DNS</span></label>
+            <label class="check sub"><input type="checkbox" name="crtsh_subdomains"><span>Incluir todos los subdominios</span></label>
+            <label class="check"><input type="checkbox" name="cve" checked><span>Vulnerabilidades: NVD, CISA KEV y FIRST EPSS</span></label>
+            <label class="check sub"><input type="checkbox" name="cpe_cves" checked><span>Buscar también CVE por versión de producto</span></label>
+            <label class="field"><span>Clave de NVD <span class="muted">(opcional; acelera ~10×)</span></span>
+              <span class="secret"><input type="password" name="nvd_key" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+              <button type="button" class="btn ghost small" id="toggle-key" aria-pressed="false">Mostrar</button></span></label>
+            <p class="hint" id="nvd-hint">Se entrega al escáner solo durante el escaneo; no se guarda en disco.</p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Rendimiento</legend>
+          <label class="check"><input type="checkbox" name="auto_parallel" checked><span>Paralelismo automático <span class="muted" id="auto-desc"></span></span></label>
+          <div class="grid2 manual-only">
+            <label class="field"><span>Activos con nmap a la vez</span><input type="number" name="workers" min="1" max="64" value="8" class="num"></label>
+            <label class="field"><span>Servicios TLS a la vez</span><input type="number" name="tls_workers" min="1" max="64" value="6" class="num"></label>
+          </div>
+          <label class="field"><span>Máximo de servicios TLS de una misma IP a la vez</span><input type="number" name="max_per_host" min="1" max="32" value="4" class="num"></label>
+        </fieldset>
+
+        <details class="advanced">
+          <summary>Opciones avanzadas</summary>
+          <div class="grid2">
+            <label class="field"><span>Tiempo máximo por activo (s)</span><input type="number" name="host_timeout" min="60" max="86400" value="1800" class="num"></label>
+            <label class="field"><span>Tiempo máximo por script NSE (s)</span><input type="number" name="script_timeout" min="10" max="3600" value="180" class="num"></label>
+            <label class="field"><span>Tiempo máximo de testssl/sslscan (s)</span><input type="number" name="tool_timeout" min="60" max="7200" value="900" class="num"></label>
+            <label class="field"><span>Certificados de CT a analizar</span><input type="number" name="crtsh_deep" min="0" max="50" value="5" class="num"></label>
+          </div>
+          <label class="field"><span>Ruta de testssl.sh</span><input type="text" name="testssl_path" placeholder="autodetección"></label>
+          <label class="field"><span>Ruta de OpenSSL 3.5+</span><input type="text" name="openssl_path" placeholder="openssl del sistema"></label>
+          <label class="field"><span>Argumentos adicionales de nmap</span><input type="text" name="nmap_args" placeholder="p. ej. -sS (requiere privilegios)"></label>
+          <label class="check"><input type="checkbox" name="no_cache"><span>No usar la caché de consultas a Internet</span></label>
+        </details>
+      </form>
+
+      <div class="launch panel">
+        <label class="check consent"><input type="checkbox" id="consent">
+          <span>Confirmo que tengo autorización para escanear estos activos.</span></label>
+        <button type="button" class="btn primary" id="launch" disabled>Lanzar escaneo</button>
+        <p class="launch-why" id="launch-why" aria-live="polite"></p>
+        <details class="cmd">
+          <summary>Comando equivalente</summary>
+          <pre id="command"></pre>
+          <button type="button" class="btn ghost small" id="copy-cmd">Copiar</button>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="run panel" id="run" hidden aria-label="Escaneo">
+    <div class="run-head">
+      <div>
+        <h2 id="run-title">Escaneo</h2>
+        <p class="muted" id="run-sub"></p>
+      </div>
+      <span class="state" id="run-state"></span>
+    </div>
+
+    <div class="meter" aria-live="polite">
+      <div class="pct" id="pct">0 %</div>
+      <div class="meter-text">
+        <div id="phase-now"></div>
+        <div class="muted" id="last-test"></div>
+      </div>
+      <div class="elapsed"><span class="muted">Transcurrido</span><span id="elapsed">00:00:00</span></div>
+    </div>
+    <div class="track" id="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso del escaneo"></div>
+    <ol class="phases" id="phases"></ol>
+
+    <div class="run-actions" id="run-actions"></div>
+    <div class="results" id="results" hidden></div>
+
+    <div class="console-head">
+      <h3>Registro</h3>
+      <div class="actions">
+        <label class="check small"><input type="checkbox" id="only-warn"><span>Solo avisos y errores</span></label>
+        <label class="check small"><input type="checkbox" id="follow" checked><span>Seguir el final</span></label>
+      </div>
+    </div>
+    <pre class="console" id="console" tabindex="0" aria-label="Registro del escaneo"></pre>
+  </section>
+
+  <section class="history panel" aria-label="Escaneos anteriores">
+    <div class="panel-head"><h2>Escaneos anteriores</h2><span class="muted" id="scans-dir"></span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Lanzado</th><th>Activos</th><th>Estado</th><th>Duración</th><th>Vulnerabilidades</th><th>CVE en KEV</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+        <tbody id="history"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<dialog id="confirm">
+  <form method="dialog">
+    <p id="confirm-text"></p>
+    <div class="actions">
+      <button value="cancel" class="btn ghost">Cancelar</button>
+      <button value="ok" class="btn danger" id="confirm-ok">Eliminar</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
