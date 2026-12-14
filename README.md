@@ -131,7 +131,7 @@ El servidor arranca en `http://127.0.0.1:8765/` y abre esa dirección en el nave
 
 ### 1. Prepare el fichero de activos
 
-Un activo por línea; lo que sigue a `#` es un comentario. Por ejemplo:
+Un activo por línea.
 
 ```text
 # Nombre DNS: puertos criptográficos por defecto + consulta a crt.sh
