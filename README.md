@@ -241,9 +241,9 @@ En la carpeta de salida se generan:
 
 ```
 informes/
-├── 2026-12-11_13-23-49.xlsx      ← nombre = fecha y hora de lanzamiento
-├── 2026-12-11_13-23-49.html
-└── raw_2026-12-11_13-23-49/      ← evidencias en bruto
+├── 2026-12-11_19-23-49.xlsx      ← nombre = fecha y hora de lanzamiento
+├── 2026-12-11_19-23-49.html
+└── raw_2026-12-11_19-23-49/      ← evidencias en bruto
     ├── nmap_<activo>.xml
     ├── testssl_<host_puerto>.json
     └── sslscan_<host_puerto>.xml
