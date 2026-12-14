@@ -1,22 +1,22 @@
 # Post_Quantum_Crypto_Vulns
 
-**Inventario criptográfico y de preparación post-cuántica (PQC) de los servicios expuestos de una organización.**
+**Inventario de los servicios y configuraciones criptográficas expuestos de una organización.**
 
-Post_Quantum_Crypto_Vulns es una herramienta en Python que toma una lista de activos (IPs, rangos, nombres DNS o URLs) y, para cada uno:
+Es una herramienta en Python que toma una lista de activos (IPs, rangos, nombres DNS o URLs) y, para cada uno:
 
-- descubre los servicios con cifrado (TLS, STARTTLS, SSH, RDP…);
-- inventaría los protocolos y algoritmos que ofrecen: suites, grupos de intercambio de claves, KEM post-cuánticos, certificados y algoritmos SSH;
-- clasifica cada algoritmo en una de estas categorías: **roto**, **débil**, **clásico vulnerable a un ordenador cuántico** o **post-cuántico**;
-- asigna a cada servicio un **nivel de preparación PQC**;
+- descubre los servicios con cifrado (TLS, STARTTLS, SSH, RDP…)
+- inventaría los protocolos y algoritmos que ofrecen: suites, grupos de intercambio de claves, KEM post-cuánticos, certificados y algoritmos SSH
+- clasifica cada algoritmo en una de estas categorías: **roto**, **débil**, **clásico vulnerable a un ordenador cuántico** o **post-cuántico**
+- asigna a cada servicio un **nivel de preparación PQC**
 - correlaciona las vulnerabilidades con **NVD**, **CISA KEV** y **FIRST EPSS**.
 
 El resultado se entrega en dos informes, **XLSX** y **HTML** interactivo, cuyo nombre es la fecha y hora en que se lanzó el escaneo.
 
 Se puede usar de dos formas:
 - **Interfaz web local** (`webui.py`): se abre en el navegador y permite introducir los activos, elegir las opciones, lanzar el escaneo, seguir su progreso y abrir los informes.
-- **Línea de comandos** (`Post_Quantum_Crypto_Vulns.py`): para automatizarlo o lanzarlo desde un servidor.
+- **Línea de comandos** (`Post_Quantum_Crypto_Vulns.py`): para automatizarlo o lanzarlo desde consola de comandos.
 
-Los escaneos se ejecutan siempre en el equipo del usuario, con nmap, testssl.sh y sslscan. El navegador solo es la interfaz: un navegador no puede abrir conexiones TCP arbitrarias ni ejecutar estas herramientas.
+Los escaneos se ejecutan siempre en el equipo del usuario, con nmap, testssl.sh y sslscan. 
 
 > ⚠️ **Uso autorizado.** Esta herramienta realiza escaneos activos (nmap, testssl.sh, sslscan). Utilícela solo contra sistemas propios o para los que tenga autorización expresa y por escrito.
 
